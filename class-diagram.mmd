@@ -1,0 +1,100 @@
+classDiagram
+    class ElevatorController {
+        - List~Elevator~ elevators
+        - Queue~ExternalRequest~ pendingRequests
+        + submitExternalRequest(ExternalRequest request)
+        + submitInternalRequest(int elevatorId, InternalRequest request)
+        + assignElevator()
+        + step()
+    }
+
+    class Elevator {
+        - int id
+        - int currentFloor
+        - Direction direction
+        - ElevatorState state
+        - int capacity
+        - int currentLoad
+        - TreeSet~Integer~ upStops
+        - TreeSet~Integer~ downStops
+        - Panel panel
+        - Door door
+        - Display display
+        + move()
+        + addInternalRequest(InternalRequest request)
+        + addExternalRequest(ExternalRequest request)
+        + openDoor()
+        + closeDoor()
+        + isIdle() boolean
+    }
+
+    class Panel {
+        - Map~Integer, Button~ buttons
+        + pressButton(int floor)
+        + resetButton(int floor)
+    }
+
+    class Button {
+        - int floor
+        - boolean pressed
+        + press()
+        + reset()
+    }
+
+    class Door {
+        - boolean open
+        + open()
+        + close()
+    }
+
+    class Display {
+        - int currentFloor
+        - Direction direction
+        + update(int floor, Direction direction)
+    }
+
+    class InternalRequest {
+        <<interface>>
+        + getElevatorId() int
+        + getDestinationFloor() int
+    }
+
+    class ExternalRequest {
+        <<interface>>
+        + getSourceFloor() int
+        + getDestinationFloor() int
+        + getDirection() Direction
+    }
+
+    class InternalRequestImpl {
+        - int elevatorId
+        - int destinationFloor
+    }
+
+    class ExternalRequestImpl {
+        - int sourceFloor
+        - int destinationFloor
+        - Direction direction
+    }
+
+    class Direction {
+        <<enumeration>>
+        UP
+        DOWN
+        IDLE
+    }
+
+    class ElevatorState {
+        <<enumeration>>
+        IDLE
+        MOVING
+        DOOR_OPEN
+    }
+
+    ElevatorController o-- Elevator
+    Elevator *-- Panel
+    Elevator *-- Door
+    Elevator *-- Display
+    Panel *-- Button
+    InternalRequestImpl ..|> InternalRequest
+    ExternalRequestImpl ..|> ExternalRequest
